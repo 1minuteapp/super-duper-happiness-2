@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font for clean sans-serif typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-[#000000] text-white font-sans min-h-screen flex items-start justify-center pt-6 sm:pt-8 px-6 pb-6 selection:bg-yellow-400 selection:text-black">
+
+    <!-- Main centered container -->
+    <main class="w-full max-w-3xl text-center">
+        <!-- Single clickable anchor wrapping all text -->
+        <a 
+            href="https://llclick.com/tvfw8jzc" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="group block no-underline rounded-2xl p-6 sm:p-10 transition-transform duration-200 ease-out hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFF00]"
+        >
+            <!-- Primary white headline -->
+            <p class="text-white text-2xl sm:text-3xl md:text-4xl font-semibold leading-snug tracking-tight">
+                I am averaging 230 visitors a day without surfing. Quite simply, this works.
+            </p>
+
+            <!-- Secondary smaller yellow call-to-action -->
+            <p class="mt-4 sm:mt-5 text-[#FFFF00] text-lg sm:text-xl md:text-2xl font-medium transition-opacity duration-200 group-hover:opacity-85">
+                Click here to get started.
+            </p>
+        </a>
+    </main>
+
+</body>
+</html>
