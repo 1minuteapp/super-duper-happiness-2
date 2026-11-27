@@ -1,0 +1,778 @@
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@400;700;800;900&family=Montserrat:wght@600;800;900&family=Oswald:wght@500;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; text-align:left; font-family:Inter,system-ui,sans-serif; background:#0f1115; color:#f2f4f8; }
+  header.top { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid #232833; background:#141821; position:sticky; top:0; z-index:20; flex-wrap:wrap; }
+  header.top h1 { font-size:17px; margin:0; font-weight:900; white-space:nowrap; }
+  .sizePill { font-size:12px; font-weight:800; background:#22c55e; color:#06130b; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+  .spacer { flex:1; }
+  .btn { background:#facc15; color:#111; border:0; border-radius:10px; padding:10px 16px; font-weight:900; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .btn:hover { filter:brightness(1.05); }
+  .btn.ghost { background:#232a38; color:#fff; font-weight:700; }
+  .btn.small { padding:7px 10px; font-size:13px; border-radius:8px; }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .btn.active { outline:2px solid #8b5cf6; }
+  .app { display:grid; grid-template-columns:360px 1fr; min-height:calc(100vh - 57px); }
+  aside { background:#141821; border-right:1px solid #232833; padding:14px; display:flex; flex-direction:column; gap:14px; max-height:calc(100vh - 57px); overflow:auto; }
+  .card { background:#1a2030; border:1px solid #2a3348; border-radius:12px; padding:12px; }
+  .card h2 { font-size:12px; margin:0 0 10px; text-transform:uppercase; letter-spacing:1px; color:#9aa6bd; }
+  label.field { display:block; font-size:13px; margin:8px 0; color:#d6dde9; }
+  label.field span.lbl { display:flex; justify-content:space-between; font-size:12px; color:#9aa6bd; margin-bottom:4px; }
+  input[type="text"], textarea, select { width:100%; background:#0f1420; color:#fff; border:1px solid #2e3850; border-radius:8px; padding:8px; font-size:14px; font-family:inherit; }
+  textarea { min-height:44px; resize:vertical; font-weight:700; line-height:1.25; }
+  input[type="range"] { width:100%; }
+  input[type="color"] { width:100%; height:34px; border:0; background:none; padding:0; cursor:pointer; }
+  input[type="file"] { width:100%; font-size:12px; color:#d6dde9; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .layerRow { display:flex; gap:6px; flex-wrap:wrap; }
+  .layerRow .btn { flex:1; }
+  #selHintEl { font-size:12px; color:#9aa6bd; margin-top:8px; min-height:18px; }
+  #selHintEl b { color:#e6ebf5; }
+  .checkline { display:flex; align-items:center; gap:8px; font-size:13px; margin:8px 0; }
+  .howto { font-size:12.5px; color:#c4cddd; line-height:1.55; margin:0; padding-left:16px; }
+  .howto b { color:#fff; }
+  main.previewArea { padding:18px; display:flex; flex-direction:column; align-items:center; gap:10px; background:radial-gradient(800px 400px at 50% 0%, #1b2340 0%, #0f1115 60%); min-width:0; }
+  #stageScroll { width:min(100%,980px); overflow:auto; border:1px solid #2a3348; border-radius:12px; background:#0b0e14; padding:26px 16px; }
+  #stageSizer { position:relative; margin:0 auto; }
+  #stage { position:absolute; left:0; top:0; width:125px; height:125px; transform-origin:top left; background:#fff; overflow:hidden; border:1px solid #475569; }
+  #bgColorDiv { position:absolute; inset:0; }
+  .imgBox { position:absolute; border:1.5px solid transparent; touch-action:none; }
+  .imgBox img { width:100%; height:100%; object-fit:fill; display:block; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+  .txtBox { position:absolute; border:1.5px solid transparent; cursor:move; touch-action:none; user-select:none; min-width:24px; min-height:12px; }
+  .txtBox.selected, .imgBox.selected { border-color:#8b5cf6; background:rgba(139,92,246,.10); }
+  .txtBox.editing { border-color:#8b5cf6; border-style:solid; background:rgba(139,92,246,.12); cursor:text; }
+  .txtContent { width:100%; height:auto; min-height:1em; overflow:visible; word-break:break-word; white-space:pre-wrap; line-height:1.15; outline:none; }
+  .txtBox.editing .txtContent { user-select:text; }
+  .hdl { position:absolute; width:7px; height:7px; background:#fff; border:1.5px solid #8b5cf6; border-radius:50%; display:none; z-index:6; touch-action:none; }
+  .txtBox.selected .hdl, .imgBox.selected .hdl { display:block; }
+  .h-nw { left:-5px; top:-5px; cursor:nwse-resize; }
+  .h-ne { right:-5px; top:-5px; cursor:nesw-resize; }
+  .h-sw { left:-5px; bottom:-5px; cursor:nesw-resize; }
+  .h-se { right:-5px; bottom:-5px; cursor:nwse-resize; }
+  .h-e { right:-3px; top:50%; margin-top:-7px; width:6px; height:14px; border-radius:4px; cursor:ew-resize; }
+  .h-w { left:-3px; top:50%; margin-top:-7px; width:6px; height:14px; border-radius:4px; cursor:ew-resize; }
+  .h-n { left:50%; margin-left:-7px; top:-3px; width:14px; height:6px; border-radius:4px; cursor:ns-resize; }
+  .h-s { left:50%; margin-left:-7px; bottom:-3px; width:14px; height:6px; border-radius:4px; cursor:ns-resize; }
+  #guidesDiv { position:absolute; inset:4px; border:1px dashed rgba(15,23,42,.35); pointer-events:none; z-index:4; }
+  .hint { font-size:13px; color:#9aa6bd; text-align:center; max-width:720px; }
+  .hint b { color:#e6ebf5; }
+  #fitHintEl { font-weight:800; padding:7px 14px; border-radius:999px; font-size:13px; }
+  #fitHintEl.ok { background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.4); }
+  #fitHintEl.bad { background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.45); }
+  @media (max-width: 900px) {
+    .app { grid-template-columns:1fr; }
+    aside { max-height:none; border-right:0; border-bottom:1px solid #232833; }
+  }
+</style>
+
+<header class="top">
+  <h1>🖼️ Banner Maker</h1>
+  <span class="sizePill">125 × 125 • exact PNG</span>
+  <div class="spacer"></div>
+  <button class="btn ghost small" id="ideaBtn" type="button">🎲 Ideas</button>
+  <button class="btn ghost small" id="autoFitBtn" type="button">✨ Auto-fit</button>
+  <button class="btn" id="downloadBtn" type="button">Download PNG</button>
+</header>
+
+<div class="app">
+  <aside>
+    <div class="card">
+      <h2>Select layer</h2>
+      <div class="layerRow">
+        <button class="btn ghost small" id="selLine1Btn" type="button">Text</button>
+        <button class="btn ghost small" id="selImgBtn" type="button">Image</button>
+      </div>
+      <div id="selHintEl">Click a box on the banner to select it.</div>
+    </div>
+
+    <div class="card">
+      <h2>Text</h2>
+      <label class="field"><span class="lbl">Text (Enter = new line)</span>
+        <textarea id="line1Input" rows="2">SALE
+50% OFF</textarea>
+      </label>
+      <div class="row2">
+        <label class="field"><span class="lbl">Color</span><input type="color" id="line1ColorInput" value="#111827"></label>
+        <label class="field"><span class="lbl">Font</span>
+          <select id="line1FontInput">
+            <option value="Archivo Black" selected>Archivo Black</option>
+            <option value="Anton">Anton</option>
+            <option value="Bebas Neue">Bebas Neue</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Oswald">Oswald</option>
+            <option value="Inter">Inter</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span class="lbl">Text size <b id="line1SizeVal">20</b></span>
+        <input type="range" id="line1SizeInput" min="6" max="60" value="20">
+      </label>
+      <label class="field"><span class="lbl">Box width <b id="line1WidthVal">113</b></span>
+        <input type="range" id="line1WidthInput" min="30" max="125" value="113">
+      </label>
+      <div class="row2">
+        <label class="field"><span class="lbl">X <b id="line1XVal">6</b></span>
+          <input type="range" id="line1XInput" min="-50" max="125" value="6">
+        </label>
+        <label class="field"><span class="lbl">Y <b id="line1YVal">36</b></span>
+          <input type="range" id="line1YInput" min="-50" max="125" value="36">
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field"><span class="lbl">Align</span>
+          <select id="line1AlignInput">
+            <option value="left">Left</option>
+            <option value="center" selected>Center</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <label class="field"><span class="lbl">Style</span>
+          <span class="checkline" style="margin:0"><input type="checkbox" id="line1BoldInput" checked> Bold</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Background</h2>
+      <label class="field"><span class="lbl">Background color</span><input type="color" id="bgColorInput" value="#f8fafc"></label>
+      <label class="field"><span class="lbl">Upload image (drag + resize it on the banner)</span>
+        <input type="file" id="bgFileInput" accept="image/*">
+      </label>
+      <label class="field"><span class="lbl">Image size <b id="imgScaleVal">100%</b></span>
+        <input type="range" id="imgScaleInput" min="20" max="300" value="100">
+      </label>
+      <div class="layerRow">
+        <button class="btn ghost small" id="imgFillBtn" type="button">Fill banner</button>
+        <button class="btn ghost small" id="imgCenterBtn" type="button">Center</button>
+        <button class="btn ghost small" id="imgRemoveBtn" type="button">Remove</button>
+      </div>
+      <label class="checkline"><input type="checkbox" id="imgLockInput" checked> Lock image proportions</label>
+    </div>
+
+    <div class="card">
+      <h2>View + export</h2>
+      <label class="field"><span class="lbl">Edit zoom <b id="zoomVal">3×</b></span>
+        <input type="range" id="zoomInput" min="0.5" max="5" step="0.25" value="3">
+      </label>
+      <label class="checkline"><input type="checkbox" id="guidesInput" checked> Show 4px safe-area guides</label>
+      <div class="layerRow">
+        <button class="btn ghost small" id="zoomFitBtn" type="button">Fit width</button>
+        <button class="btn ghost small" id="resetBtn" type="button">Reset</button>
+        <button class="btn ghost small" id="autoFitBtn2" type="button">✨ Auto-fit</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How to resize like Canva</h2>
+      <ul class="howto">
+        <li><b>Move:</b> drag inside the box.</li>
+        <li><b>Wider / narrower:</b> drag the left / right edge — text re-wraps.</li>
+        <li><b>Bigger / smaller text:</b> drag a corner ● — box + text scale together.</li>
+        <li><b>Taller / shorter:</b> drag the top / bottom edge — text size changes.</li>
+        <li><b>Edit words:</b> double-click the box, type, Enter for a new line.</li>
+        <li><b>Image:</b> click it, drag to move, drag corners to resize.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="previewArea">
+    <div id="stageScroll">
+      <div id="stageSizer">
+        <div id="stage">
+          <div id="bgColorDiv"></div>
+          <div class="imgBox" id="box-img" hidden>
+            <img id="bgImgEl" alt="" draggable="false">
+            <div class="hdl h-nw" data-h="nw"></div><div class="hdl h-ne" data-h="ne"></div>
+            <div class="hdl h-sw" data-h="sw"></div><div class="hdl h-se" data-h="se"></div>
+            <div class="hdl h-e" data-h="e"></div><div class="hdl h-w" data-h="w"></div>
+            <div class="hdl h-n" data-h="n"></div><div class="hdl h-s" data-h="s"></div>
+          </div>
+          <div class="txtBox" id="box-line1">
+            <div class="txtContent" id="content-line1"></div>
+            <div class="hdl h-nw" data-h="nw"></div><div class="hdl h-ne" data-h="ne"></div>
+            <div class="hdl h-sw" data-h="sw"></div><div class="hdl h-se" data-h="se"></div>
+            <div class="hdl h-e" data-h="e"></div><div class="hdl h-w" data-h="w"></div>
+            <div class="hdl h-n" data-h="n"></div><div class="hdl h-s" data-h="s"></div>
+          </div>
+          <div id="guidesDiv"></div>
+        </div>
+      </div>
+    </div>
+    <div id="fitHintEl" class="ok">✓ Fits inside 125 × 125</div>
+    <div class="hint"><b>Drag</b> boxes on the banner • <b>edges</b> = width • <b>corners</b> = scale text • <b>double-click</b> to type • Export is always exact <b>125 × 125 PNG</b></div>
+    <div class="hint" id="sizeCheckEl">Export canvas: 125 × 125 ✓ exact</div>
+  </main>
+</div>
+
+<script>
+const BW = 125, BH = 125, LH = 1.15;
+const $ = (id) => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const stage = $("stage"), sizer = $("stageSizer");
+
+const DEFAULTS = {
+  line1: { text:"SALE\n50% OFF", x:6, y:36, w:113, fontSize:20, color:"#111827", font:"Archivo Black", align:"center", bold:true },
+  bgColor: "#f8fafc",
+  zoom: 3, showGuides: true, imgLock: true
+};
+const state = {
+  line1: { ...DEFAULTS.line1 },
+  bgColor: DEFAULTS.bgColor,
+  img: null,
+  zoom: DEFAULTS.zoom, showGuides: DEFAULTS.showGuides, imgLock: DEFAULTS.imgLock
+};
+let imgObj = null, imgBase = null, imgURL = null;
+let selected = "line1";
+let editingId = null;
+let drag = null;
+
+const boxEl = (id) => $(id === "img" ? "box-img" : "box-" + id);
+const contentEl = (id) => $("content-" + id);
+const isEditing = (id) => editingId === id;
+
+function fontStack(f) { return `"${f}", Inter, Arial, sans-serif`; }
+
+function applyStateToDOM() {
+  $("bgColorDiv").style.background = state.bgColor;
+  const L = state.line1, box = boxEl("line1"), c = contentEl("line1");
+  box.hidden = false;
+  box.style.left = L.x + "px";
+  box.style.top = L.y + "px";
+  box.style.width = L.w + "px";
+  box.style.fontSize = L.fontSize + "px";
+  box.style.color = L.color;
+  box.style.fontFamily = fontStack(L.font);
+  box.style.textAlign = L.align;
+  box.style.fontWeight = L.bold ? "800" : "400";
+  box.style.lineHeight = LH;
+  box.classList.toggle("selected", selected === "line1");
+  box.classList.toggle("editing", isEditing("line1"));
+  if (!isEditing("line1") && c.textContent !== L.text) c.textContent = L.text;
+  const ib = boxEl("img");
+  if (!state.img) { ib.hidden = true; }
+  else {
+    ib.hidden = false;
+    ib.style.left = state.img.x + "px";
+    ib.style.top = state.img.y + "px";
+    ib.style.width = state.img.w + "px";
+    ib.style.height = state.img.h + "px";
+    ib.classList.toggle("selected", selected === "img");
+  }
+  $("guidesDiv").hidden = !state.showGuides;
+  updateSelUI();
+}
+
+function checkFit() {
+  const hint = $("fitHintEl");
+  const probs = [];
+  const el = boxEl("line1");
+  const r = { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight };
+  if (r.l < -0.5 || r.t < -0.5 || r.r > BW + 0.5 || r.b > BH + 0.5) probs.push("Text overflows");
+  if (!probs.length) { hint.className = "ok"; hint.textContent = "✓ Fits inside 125 × 125"; return true; }
+  hint.className = "bad";
+  hint.textContent = "⚠ " + probs.join(" • ") + " — drag edges/corners or press Auto-fit";
+  return false;
+}
+
+function updateSelUI() {
+  $("selLine1Btn").classList.toggle("active", selected === "line1");
+  $("selImgBtn").classList.toggle("active", selected === "img");
+  const h = $("selHintEl");
+  if (!selected) {
+    h.textContent = "Click a box on the banner to select it.";
+    return;
+  }
+  if (selected === "img") {
+    h.innerHTML = state.img
+      ? `<b>Image</b> — x ${Math.round(state.img.x)}, y ${Math.round(state.img.y)}, ${Math.round(state.img.w)}×${Math.round(state.img.h)} — drag to move, corners to resize`
+      : `<b>Image</b> — upload an image below to add one.`;
+  } else {
+    const L = state.line1;
+    h.innerHTML = `<b>Text</b> — x ${Math.round(L.x)}, y ${Math.round(L.y)}, w ${Math.round(L.w)}, size ${L.fontSize}px — drag to move, sides = width, corners = scale`;
+  }
+}
+
+function syncPanelFromState() {
+  $("line1Input").value = state.line1.text;
+  $("line1ColorInput").value = state.line1.color;
+  $("line1FontInput").value = state.line1.font;
+  $("line1SizeInput").value = state.line1.fontSize;
+  $("line1WidthInput").value = clamp(Math.round(state.line1.w), 30, 125);
+  $("line1XInput").value = clamp(Math.round(state.line1.x), -50, 125);
+  $("line1YInput").value = clamp(Math.round(state.line1.y), -50, 125);
+  $("line1AlignInput").value = state.line1.align;
+  $("line1BoldInput").checked = state.line1.bold;
+  $("bgColorInput").value = state.bgColor;
+  $("guidesInput").checked = state.showGuides;
+  $("imgLockInput").checked = state.imgLock;
+  setScaleLabel();
+  updateLabels();
+}
+function updateLabels() {
+  $("line1SizeVal").textContent = state.line1.fontSize;
+  $("line1WidthVal").textContent = Math.round(state.line1.w);
+  $("line1XVal").textContent = Math.round(state.line1.x);
+  $("line1YVal").textContent = Math.round(state.line1.y);
+}
+function setScaleLabel() {
+  if (!state.img || !imgBase) { $("imgScaleVal").textContent = "—"; return; }
+  const pct = Math.round(100 * state.img.w / imgBase.w);
+  $("imgScaleVal").textContent = pct + "%";
+  if (document.activeElement !== $("imgScaleInput")) $("imgScaleInput").value = clamp(pct, 20, 300);
+}
+
+function select(id) {
+  if (id === "img" && !state.img) { return; }
+  selected = id;
+  applyStateToDOM(); checkFit();
+}
+
+function setZoom(z) {
+  state.zoom = clamp(z, 0.5, 5);
+  stage.style.transform = `scale(${state.zoom})`;
+  sizer.style.width = (BW * state.zoom) + "px";
+  sizer.style.height = (BH * state.zoom) + "px";
+  $("zoomVal").textContent = (Math.round(state.zoom * 100) / 100) + "×";
+  if (document.activeElement !== $("zoomInput")) $("zoomInput").value = state.zoom;
+  wasFitting = (BW * state.zoom) <= ($("stageScroll").clientWidth - 33);
+}
+function fitZoom() {
+  const avail = Math.max(200, $("stageScroll").clientWidth - 34);
+  setZoom(clamp(avail / BW, 0.5, 4));
+  wasFitting = true;
+  syncPanelFromState();
+}
+let wasFitting = true;
+let resizeT = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => { if (wasFitting) fitZoom(); }, 150);
+});
+
+// ---- pointer: Canva-style move + resize ----
+function stagePoint(e) {
+  const r = stage.getBoundingClientRect();
+  const s = r.width / BW;
+  return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s };
+}
+function snapshot(id) {
+  if (id === "img") return { ...state.img, aspect: state.img.w / Math.max(1, state.img.h) };
+  return { ...state[id] };
+}
+function onBoxDown(e, id) {
+  if (isEditing(id)) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  select(id);
+  const pt = stagePoint(e);
+  drag = { kind: "move", id, sbx: pt.x, sby: pt.y, orig: snapshot(id) };
+  window.addEventListener("pointermove", onDragMove);
+  window.addEventListener("pointerup", onDragEnd, { once: true });
+  window.addEventListener("pointercancel", onDragEnd, { once: true });
+}
+function onHandleDown(e, id, h) {
+  e.stopPropagation(); e.preventDefault();
+  select(id);
+  const pt = stagePoint(e);
+  drag = { kind: "handle", id, h, sbx: pt.x, sby: pt.y, orig: snapshot(id) };
+  window.addEventListener("pointermove", onDragMove);
+  window.addEventListener("pointerup", onDragEnd, { once: true });
+  window.addEventListener("pointercancel", onDragEnd, { once: true });
+}
+function onDragMove(e) {
+  if (!drag) return;
+  const pt = stagePoint(e);
+  const dx = pt.x - drag.sbx, dy = pt.y - drag.sby;
+  if (drag.id === "img") applyImgDrag(dx, dy);
+  else applyTextDrag(dx, dy);
+  applyStateToDOM(); checkFit(); syncSlidersLive();
+}
+function onDragEnd() {
+  window.removeEventListener("pointermove", onDragMove);
+  drag = null;
+  syncPanelFromState(); applyStateToDOM(); checkFit();
+}
+function applyTextDrag(dx, dy) {
+  const o = drag.orig, st = state[drag.id];
+  if (drag.kind === "move") {
+    st.x = clamp(Math.round(o.x + dx), -o.w + 30, BW - 20);
+    st.y = clamp(Math.round(o.y + dy), -60, BH - 8);
+    return;
+  }
+  const h = drag.h;
+  if (h === "e") { st.w = clamp(Math.round(o.w + dx), 30, 400); }
+  else if (h === "w") {
+    let nw = Math.round(o.w - dx), nx = Math.round(o.x + dx);
+    if (nw < 30) { nw = 30; nx = Math.round(o.x + o.w - 30); }
+    st.w = clamp(nw, 30, 400); st.x = clamp(nx, -200, BW - 10);
+  }
+  else if (h === "se" || h === "ne") {
+    const nw = clamp(Math.round(o.w + dx), 24, 400);
+    st.w = nw; st.fontSize = clamp(Math.round(o.fontSize * (nw / o.w)), 6, 80);
+  }
+  else if (h === "sw" || h === "nw") {
+    let nw = Math.round(o.w - dx), nx = Math.round(o.x + dx);
+    if (nw < 24) { nw = 24; nx = Math.round(o.x + o.w - 24); }
+    st.w = clamp(nw, 24, 400); st.x = clamp(nx, -200, BW - 10);
+    st.fontSize = clamp(Math.round(o.fontSize * (st.w / o.w)), 6, 80);
+  }
+  else if (h === "n") { st.fontSize = clamp(Math.round(o.fontSize - dy * 0.6), 6, 80); }
+  else if (h === "s") { st.fontSize = clamp(Math.round(o.fontSize + dy * 0.6), 6, 80); }
+}
+function applyImgDrag(dx, dy) {
+  const o = drag.orig, st = state.img;
+  const lock = state.imgLock;
+  if (drag.kind === "move") {
+    st.x = Math.round(o.x + dx); st.y = Math.round(o.y + dy);
+    return;
+  }
+  const h = drag.h;
+  const minS = 10;
+  if (!lock) {
+    if (h === "e") st.w = Math.max(minS, Math.round(o.w + dx));
+    else if (h === "w") { st.w = Math.max(minS, Math.round(o.w - dx)); st.x = Math.round(o.x + dx); }
+    else if (h === "s") st.h = Math.max(minS, Math.round(o.h + dy));
+    else if (h === "n") { st.h = Math.max(minS, Math.round(o.h - dy)); st.y = Math.round(o.y + dy); }
+    else if (h === "se") { st.w = Math.max(minS, Math.round(o.w + dx)); st.h = Math.max(minS, Math.round(o.h + dy)); }
+    else if (h === "sw") { st.w = Math.max(minS, Math.round(o.w - dx)); st.x = Math.round(o.x + dx); st.h = Math.max(minS, Math.round(o.h + dy)); }
+    else if (h === "ne") { st.w = Math.max(minS, Math.round(o.w + dx)); st.h = Math.max(minS, Math.round(o.h - dy)); st.y = Math.round(o.y + dy); }
+    else if (h === "nw") { st.w = Math.max(minS, Math.round(o.w - dx)); st.x = Math.round(o.x + dx); st.h = Math.max(minS, Math.round(o.h - dy)); st.y = Math.round(o.y + dy); }
+  } else {
+    const a = o.aspect;
+    if (h === "e") { st.w = Math.max(minS, Math.round(o.w + dx)); st.h = Math.round(st.w / a); }
+    else if (h === "w") { st.w = Math.max(minS, Math.round(o.w - dx)); st.x = Math.round(o.x + dx); st.h = Math.round(st.w / a); }
+    else if (h === "s") { st.h = Math.max(minS, Math.round(o.h + dy)); st.w = Math.round(st.h * a); }
+    else if (h === "n") { st.h = Math.max(minS, Math.round(o.h - dy)); st.y = Math.round(o.y + dy); st.w = Math.round(st.h * a); }
+    else if (h === "se") { st.w = Math.max(minS, Math.round(o.w + dx)); st.h = Math.round(st.w / a); }
+    else if (h === "sw") { st.w = Math.max(minS, Math.round(o.w - dx)); st.x = Math.round(o.x + dx); st.h = Math.round(st.w / a); }
+    else if (h === "ne") { st.w = Math.max(minS, Math.round(o.w + dx)); st.h = Math.round(st.w / a); }
+    else if (h === "nw") { st.w = Math.max(minS, Math.round(o.w - dx)); st.x = Math.round(o.x + dx); st.h = Math.round(st.w / a); }
+  }
+}
+function syncSlidersLive() {
+  if (selected === "line1") {
+    const L = state.line1;
+    $("line1SizeInput").value = L.fontSize;
+    $("line1WidthInput").value = clamp(Math.round(L.w), 30, 125);
+    $("line1XInput").value = clamp(Math.round(L.x), -50, 125);
+    $("line1YInput").value = clamp(Math.round(L.y), -50, 125);
+    updateLabels();
+  }
+  setScaleLabel();
+}
+
+// ---- in-place editing (double-click) ----
+function startEdit(id) {
+  if (id === "img") return;
+  editingId = id;
+  select(id);
+  const c = contentEl(id);
+  c.contentEditable = "true";
+  applyStateToDOM();
+  c.focus();
+  try {
+    const r = document.createRange(); r.selectNodeContents(c); r.collapse(false);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  } catch {}
+}
+function endEdit() {
+  if (!editingId) return;
+  const id = editingId, c = contentEl(id);
+  let t = c.innerText || "";
+  t = t.replace(/\s+$/, "");
+  if (!t) t = "";
+  state[id].text = t;
+  c.contentEditable = "false";
+  editingId = null;
+  $(id + "Input").value = t;
+  applyStateToDOM(); checkFit();
+}
+
+// ---- auto-fit ----
+function autoFit() {
+  for (let iter = 0; iter < 80; iter++) {
+    applyStateToDOM();
+    let changed = false;
+    const L = state.line1, el = boxEl("line1");
+    if (L.w > BW) { L.w = BW - 8; L.x = 4; changed = true; }
+    const over = el.offsetLeft < -0.5 || el.offsetTop < -0.5 ||
+      el.offsetLeft + el.offsetWidth > BW + 0.5 || el.offsetTop + el.offsetHeight > BH + 0.5;
+    if (over && L.fontSize > 6) { L.fontSize -= 1; changed = true; }
+    if (!changed) break;
+  }
+  const L = state.line1;
+  L.x = clamp(Math.round(L.x), -L.w + 30, BW - 20);
+  L.y = clamp(Math.round(L.y), -20, BH - 10);
+  syncPanelFromState(); applyStateToDOM(); checkFit();
+}
+
+// ---- export (exact 125x125) ----
+function breakLongWord(g, word, maxW) {
+  // split a single too-wide word into character chunks that fit, like CSS break-word
+  const parts = [];
+  let cur = "";
+  for (const ch of word) {
+    const t = cur + ch;
+    if (g.measureText(t).width > maxW && cur) { parts.push(cur); cur = ch; }
+    else cur = t;
+  }
+  if (cur) parts.push(cur);
+  return parts.length ? parts : [word];
+}
+function wrapCanvasLines(g, text, maxW) {
+  const out = [];
+  const paras = String(text == null ? "" : text).split("\n");
+  for (const para of paras) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length) { out.push(""); continue; }
+    let cur = "";
+    for (const w of words) {
+      const chunks = g.measureText(w).width > maxW ? breakLongWord(g, w, maxW) : [w];
+      for (const chunk of chunks) {
+        const t = cur ? cur + " " + chunk : chunk;
+        // chunks from a broken word always start a fresh line when they were split
+        if (chunks.length > 1 && cur) { out.push(cur); cur = chunk; }
+        else if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = chunk; }
+        else cur = t;
+      }
+    }
+    out.push(cur);
+  }
+  return out.length ? out : [""];
+}
+function drawLine(g, L) {
+  const text = L.text || "";
+  if (!text.trim() && !text) return;
+  g.font = `${L.bold ? "800" : "400"} ${L.fontSize}px ${fontStack(L.font)}`;
+  g.textBaseline = "top";
+  g.fillStyle = L.color;
+  let ax = L.x, ta = "left";
+  if (L.align === "center") { ax = L.x + L.w / 2; ta = "center"; }
+  else if (L.align === "right") { ax = L.x + L.w; ta = "right"; }
+  g.textAlign = ta;
+  const lines = wrapCanvasLines(g, text, Math.max(10, L.w));
+  const lh = L.fontSize * LH;
+  for (let i = 0; i < lines.length; i++) {
+    const yy = L.y + i * lh;
+    if (yy > BH || yy + lh < 0) continue;
+    if (lines[i] === "" && i === lines.length - 1 && lines.length > 1) continue;
+    g.fillText(lines[i], ax, yy);
+  }
+}
+async function doExport() {
+  const btn = $("downloadBtn");
+  btn.disabled = true;
+  const old = btn.textContent; btn.textContent = "Rendering…";
+  try {
+    try { await document.fonts.ready; } catch {}
+    const L = state.line1;
+    try { await document.fonts.load(`${L.bold ? "800" : "400"} ${L.fontSize}px "${L.font}"`); } catch {}
+    const c = document.createElement("canvas");
+    c.width = BW; c.height = BH;
+    const g = c.getContext("2d");
+    g.fillStyle = state.bgColor; g.fillRect(0, 0, BW, BH);
+    if (state.img && imgObj && imgObj.naturalWidth) {
+      g.save(); g.beginPath(); g.rect(0, 0, BW, BH); g.clip();
+      g.imageSmoothingQuality = "high";
+      g.drawImage(imgObj, state.img.x, state.img.y, state.img.w, state.img.h);
+      g.restore();
+    }
+    g.save(); g.beginPath(); g.rect(0, 0, BW, BH); g.clip();
+    drawLine(g, state.line1);
+    g.restore();
+    const a = document.createElement("a");
+    a.download = "banner-125x125.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+    $("sizeCheckEl").textContent = `Export canvas: ${c.width} × ${c.height}` + (c.width === 125 && c.height === 125 ? " ✓ exact" : " ⚠ wrong size!");
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+  }
+}
+
+// ---- bindings ----
+function bindLine(p) {
+  $(p + "Input").addEventListener("input", e => {
+    state[p].text = e.target.value;
+    applyStateToDOM(); checkFit();
+  });
+  $(p + "ColorInput").addEventListener("input", e => { state[p].color = e.target.value; applyStateToDOM(); });
+  $(p + "FontInput").addEventListener("change", async e => {
+    state[p].font = e.target.value;
+    try { await document.fonts.load(`800 ${state[p].fontSize}px "${state[p].font}"`); } catch {}
+    applyStateToDOM(); checkFit();
+  });
+  $(p + "SizeInput").addEventListener("input", e => { state[p].fontSize = +e.target.value; applyStateToDOM(); checkFit(); updateLabels(); updateSelUI(); });
+  $(p + "WidthInput").addEventListener("input", e => { state[p].w = +e.target.value; applyStateToDOM(); checkFit(); updateLabels(); updateSelUI(); });
+  $(p + "XInput").addEventListener("input", e => { state[p].x = +e.target.value; applyStateToDOM(); checkFit(); updateLabels(); updateSelUI(); });
+  $(p + "YInput").addEventListener("input", e => { state[p].y = +e.target.value; applyStateToDOM(); checkFit(); updateLabels(); updateSelUI(); });
+  $(p + "AlignInput").addEventListener("change", e => { state[p].align = e.target.value; applyStateToDOM(); });
+  $(p + "BoldInput").addEventListener("change", e => { state[p].bold = e.target.checked; applyStateToDOM(); });
+}
+
+function bind() {
+  bindLine("line1");
+  $("bgColorInput").addEventListener("input", e => { state.bgColor = e.target.value; applyStateToDOM(); });
+  $("guidesInput").addEventListener("change", e => { state.showGuides = e.target.checked; applyStateToDOM(); });
+  $("imgLockInput").addEventListener("change", e => { state.imgLock = e.target.checked; });
+  $("zoomInput").addEventListener("input", e => setZoom(+e.target.value));
+  $("zoomFitBtn").addEventListener("click", fitZoom);
+  $("imgScaleInput").addEventListener("input", e => {
+    if (!state.img || !imgBase) return;
+    const s = (+e.target.value) / 100;
+    const cx = state.img.x + state.img.w / 2, cy = state.img.y + state.img.h / 2;
+    state.img.w = Math.round(imgBase.w * s);
+    state.img.h = Math.round(imgBase.h * s);
+    state.img.x = Math.round(cx - state.img.w / 2);
+    state.img.y = Math.round(cy - state.img.h / 2);
+    setScaleLabel(); applyStateToDOM(); updateSelUI();
+  });
+
+  $("bgFileInput").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (imgURL) URL.revokeObjectURL(imgURL);
+    imgURL = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      imgObj = img;
+      const a = img.naturalWidth / img.naturalHeight, BA = BW / BH;
+      let fw, fh;
+      if (a >= BA) { fh = BH; fw = Math.round(BH * a); }
+      else { fw = BW; fh = Math.round(BW / a); }
+      imgBase = { w: fw, h: fh };
+      state.img = { x: Math.round((BW - fw) / 2), y: Math.round((BH - fh) / 2), w: fw, h: fh };
+      $("bgImgEl").src = imgURL;
+      $("imgScaleInput").value = 100; setScaleLabel();
+      select("img"); syncPanelFromState(); applyStateToDOM(); checkFit();
+    };
+    img.onerror = () => alert("Could not read that image — try a JPG or PNG.");
+    img.src = imgURL;
+    e.target.value = "";
+  });
+  const fillImg = () => {
+    if (!imgObj || !imgBase) return;
+    state.img = { x: Math.round((BW - imgBase.w) / 2), y: Math.round((BH - imgBase.h) / 2), w: imgBase.w, h: imgBase.h };
+    $("imgScaleInput").value = 100; setScaleLabel(); select("img"); applyStateToDOM(); updateSelUI();
+  };
+  $("imgFillBtn").addEventListener("click", fillImg);
+  $("imgCenterBtn").addEventListener("click", () => {
+    if (!state.img) return;
+    state.img.x = Math.round((BW - state.img.w) / 2);
+    state.img.y = Math.round((BH - state.img.h) / 2);
+    select("img"); applyStateToDOM(); updateSelUI();
+  });
+  $("imgRemoveBtn").addEventListener("click", () => {
+    state.img = null; imgObj = null; imgBase = null;
+    if (imgURL) { URL.revokeObjectURL(imgURL); imgURL = null; }
+    $("bgImgEl").removeAttribute("src");
+    select("line1"); setScaleLabel(); applyStateToDOM(); checkFit();
+  });
+
+  $("selLine1Btn").addEventListener("click", () => select("line1"));
+  $("selImgBtn").addEventListener("click", () => select("img"));
+
+  $("downloadBtn").addEventListener("click", doExport);
+  $("autoFitBtn").addEventListener("click", autoFit);
+  $("autoFitBtn2").addEventListener("click", autoFit);
+  $("resetBtn").addEventListener("click", () => {
+    endEdit();
+    state.line1 = { ...DEFAULTS.line1 };
+    state.bgColor = DEFAULTS.bgColor;
+    select("line1"); syncPanelFromState(); applyStateToDOM(); checkFit();
+  });
+  $("ideaBtn").addEventListener("click", () => {
+    try {
+      const a = root.bannerTextIdea.selectOne.evaluateItem;
+      if (a) { state.line1.text = String(a); }
+      syncPanelFromState(); applyStateToDOM(); autoFit();
+    } catch (err) { console.warn(err); }
+  });
+
+  // canvas interactions
+  for (const id of ["line1", "img"]) {
+    const box = boxEl(id);
+    box.addEventListener("pointerdown", e => {
+      onBoxDown(e, id);
+    });
+    box.querySelectorAll(".hdl").forEach(hdl => {
+      hdl.addEventListener("pointerdown", e => onHandleDown(e, id, hdl.dataset.h));
+    });
+    if (id !== "img") {
+      box.addEventListener("dblclick", e => { e.preventDefault(); startEdit(id); });
+      const c = contentEl(id);
+      c.addEventListener("input", () => {
+        if (!isEditing(id)) return;
+        state[id].text = c.innerText.replace(/\s+$/, "");
+        $(id + "Input").value = state[id].text;
+        checkFit(); updateSelUI();
+      });
+      c.addEventListener("blur", () => endEdit());
+      c.addEventListener("paste", e => {
+        e.preventDefault();
+        const t = (e.clipboardData || window.clipboardData).getData("text/plain");
+        try { document.execCommand("insertText", false, t); } catch { document.execCommand("paste", false, t); }
+      });
+      c.addEventListener("keydown", e => {
+        if (e.key === "Escape") { e.preventDefault(); endEdit(); }
+      });
+    }
+  }
+  stage.addEventListener("pointerdown", e => {
+    if (e.target === stage || e.target === $("bgColorDiv") || e.target === $("guidesDiv")) {
+      endEdit();
+      selected = null; applyStateToDOM(); checkFit();
+      $("selHintEl").textContent = "Click a box on the banner to select it.";
+    }
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !editingId) { selected = null; applyStateToDOM(); checkFit(); }
+  });
+}
+
+bind();
+syncPanelFromState();
+fitZoom();
+select("line1");
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { applyStateToDOM(); checkFit(); });
+applyStateToDOM(); checkFit();
+
+// test/debug hook: lets automated checks drive the editor (move/resize/export) without touching the UI
+window.__banner = {
+  state,
+  select, autoFit, setZoom, fitZoom,
+  setImage: async (dataURL) => {
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = dataURL; });
+    imgObj = img;
+    const a = img.naturalWidth / img.naturalHeight, BA = BW / BH;
+    let fw, fh;
+    if (a >= BA) { fh = BH; fw = Math.round(BH * a); }
+    else { fw = BW; fh = Math.round(BW / a); }
+    imgBase = { w: fw, h: fh };
+    state.img = { x: Math.round((BW - fw) / 2), y: Math.round((BH - fh) / 2), w: fw, h: fh };
+    $("bgImgEl").src = dataURL;
+    $("imgScaleInput").value = 100; setScaleLabel();
+    select("img"); syncPanelFromState(); applyStateToDOM(); checkFit();
+    return { ...state.img };
+  },
+  exportDataURL: async () => {
+    try { await document.fonts.ready; } catch {}
+    const c = document.createElement("canvas");
+    c.width = BW; c.height = BH;
+    const g = c.getContext("2d");
+    g.fillStyle = state.bgColor; g.fillRect(0, 0, BW, BH);
+    if (state.img && imgObj && imgObj.naturalWidth) {
+      g.save(); g.beginPath(); g.rect(0, 0, BW, BH); g.clip();
+      g.imageSmoothingQuality = "high";
+      g.drawImage(imgObj, state.img.x, state.img.y, state.img.w, state.img.h);
+      g.restore();
+    }
+    g.save(); g.beginPath(); g.rect(0, 0, BW, BH); g.clip();
+    drawLine(g, state.line1);
+    g.restore();
+    return c.toDataURL("image/png");
+  }
+};
+</script>
